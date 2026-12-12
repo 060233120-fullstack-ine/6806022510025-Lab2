@@ -51,7 +51,7 @@ export function borrowItem(items: readonly Equipment[], id: number, userId: stri
   }
   return items.map((item) => 
     item.id === id
-      ? { ...item, status: "borrowed", borrowedBy: userId}
+      ? { ...item, status: "borrowedby", borrowedBy: userId}
       : item
   ); 
 }
@@ -62,7 +62,7 @@ export function borrowItem(items: readonly Equipment[], id: number, userId: stri
  */
 export function returnItem(items: readonly Equipment[], id: number): Equipment[] {
   const item = items.find((i) => i.id === id);
-  if (item === undefined || item.status !== "borrowed") {
+  if (item === undefined || item.status !== "borrowedby") {
     throw new Error("ไม่พบอุปกรณ์หรืออุปกรณ์ไม่ได้ถูกยืมอยู่");
   }
   return items.map((i) => {
