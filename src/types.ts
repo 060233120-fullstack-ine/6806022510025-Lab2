@@ -12,6 +12,12 @@
 //
 // ผลที่ควรเห็น: npm run typecheck ไม่มี error ใน types.ts, store.ts และ test/
 
-export type Status = never; // TODO CP1
+export type Status = 'available' | 'borrowedby' | 'maintenance'; // เปลี่ยนค่าให้ตรงตาม TODO ในไฟล์ // TODO CP1
 
-export interface Equipment {} // TODO CP1
+export interface Equipment {
+  id: number;
+  name: string;
+  status: Status;
+  borrowedBy?: string;
+  // เพิ่ม field อื่นๆ ตามที่ TODO กำหนด
+}// TODO CP1
