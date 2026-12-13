@@ -20,8 +20,8 @@ function countHeld(items: readonly Equipment[], userId: string): number {
 // ---------- CP2 ----------
 
 /** คืนเฉพาะอุปกรณ์ที่ status เป็น "available" */
-export function listAvailable(items: Equipment[]): Equipment[] {
-  return items.filter((item) => item.status === 'available');
+export function listAvailable(items: readonly Equipment[]): Equipment[] {
+  return items.filter((item) => item.status == "available");
 }
 
 /**
@@ -51,7 +51,7 @@ export function borrowItem(items: readonly Equipment[], id: number, userId: stri
   }
   return items.map((item) => 
     item.id === id
-      ? { ...item, status: "borrowedby", borrowedBy: userId}
+      ? { ...item, status: "borrowed", borrowedBy: userId}
       : item
   ); 
 }
@@ -62,7 +62,7 @@ export function borrowItem(items: readonly Equipment[], id: number, userId: stri
  */
 export function returnItem(items: readonly Equipment[], id: number): Equipment[] {
   const item = items.find((i) => i.id === id);
-  if (item === undefined || item.status !== "borrowedby") {
+  if (item === undefined || item.status !== "borrowed") {
     throw new Error("ไม่พบอุปกรณ์หรืออุปกรณ์ไม่ได้ถูกยืมอยู่");
   }
   return items.map((i) => {
@@ -74,6 +74,7 @@ export function returnItem(items: readonly Equipment[], id: number): Equipment[]
   });
 
 }
+
 // ---------- CP4 ----------
 
 /**
@@ -82,40 +83,27 @@ export function returnItem(items: readonly Equipment[], id: number): Equipment[]
  * - id = id ที่มากที่สุดในรายการ + 1 (รายการว่างได้ id 1)
  *   ระวัง: items.length + 1 ได้ id ซ้ำ หลังลบรายการกลางออก
  */
-export function addItem(
-  items: Equipment[],
-  name: string /* เพิ่มพารามิเตอร์อื่นตาม signature ในไฟล์ เช่น category */
-): Equipment[] {
-  // เช็กเงื่อนไขตาม TODO (เช่น ห้ามชื่อว่าง)
-  if (!name.trim()) {
-    throw new Error("Name is required");
+export function addItem(items: readonly Equipment[], name: string): Equipment[] {
+  const trimmedName = name.trim();
+  if (trimmedName === "") {
+    throw new Error("ชื่ออุปกรณ์ต้องไม่เป็นค่าว่าง");
   }
-
-  // หา id สูงสุดที่มีอยู่ ถ้า array ว่างให้เริ่มจาก 0 แล้ว + 1
   const maxId = items.reduce((max, item) => Math.max(max, item.id), 0);
-  const nextId = maxId + 1;
-
   const newItem: Equipment = {
-    id: nextId,
-    name: name.trim(),
+    id: maxId + 1,
+    name: trimmedName,
     status: "available",
-    // เพิ่ม field อื่นๆ ให้ครบตาม interface Equipment
   };
-
   return [...items, newItem];
 }
 
 /** คืน array ใหม่ที่ไม่มีอุปกรณ์ id นี้ */
-export function removeItem(items: Equipment[], id: number): Equipment[] {
-  const target = items.find((item) => item.id === id);
-  if (!target) {
-    throw new Error("Equipment not found");
-  }
-
-  // เช็กใน TODO / ไฟล์เทสว่ามีกฎห้ามลบของที่กำลังถูกยืมหรือไม่
-  if (target.status === "borrowedby") {
-    throw new Error("Cannot remove borrowed equipment");
-  }
-
+export function removeItem(items: readonly Equipment[], id: number): Equipment[] {
   return items.filter((item) => item.id !== id);
 }
+
+// ตัวช่วยของ Starter Kit: ฟังก์ชันที่ยังไม่ได้เขียนจะ throw ข้อความนี้ให้เห็นในผลเทส
+// เขียนครบทุกฟังก์ชันแล้ว typecheck จะเตือนว่า 'todo' ไม่ได้ใช้ ให้ลบฟังก์ชันนี้ทิ้ง
+// function todo(task: string, ..._unused: unknown[]): never {
+//   throw new Error(`ยังไม่ได้เขียน ${task}`);
+// }

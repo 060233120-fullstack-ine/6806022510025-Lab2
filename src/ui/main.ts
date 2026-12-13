@@ -1,18 +1,14 @@
 // หน้าจอ: DOM และ event (CP5–CP6)
-// main.ts ไม่มีกฎของระบบเอง ทุกปุ่มเรียกฟังก์ชันใน borrowRules.ts
-// ลำดับทุกครั้ง: event → กฎ → saveItems → render
 import type { Equipment } from "../types";
 import { loadItems, saveItems } from "../data/store";
 import {
   listAvailable,
-  canBorrow,
   borrowItem,
   returnItem,
   addItem,
   removeItem,
 } from "../domain/borrowRules";
 
-// ผู้ยืมของแอปนี้
 const USER_ID = "ก้อง";
 
 // ---------- หา element ----------
@@ -49,22 +45,22 @@ const render = (currentItems: Equipment[]): void => {
     const li = document.createElement("li");
 
     const info = document.createElement("span");
-    if (canBorrow(item.status)) {
+    if (item.status === "available") {
       info.textContent = `${item.name} · ว่าง`;
-    } else if (item.status === "borrowedby") {
+    } else if (item.status === "borrowed") {
       info.textContent = `${item.name} · ${item.borrowedBy ?? ""}ยืม`;
     } else {
-      info.textContent = `${item.name} · ${item.borrowedBy ?? ""}ยืม`;
+      info.textContent = `${item.name} · ซ่อม`;
     }
     li.appendChild(info);
 
-    if (canBorrow(item.status)) {
+    if (item.status === "available") {
       const borrowBtn = document.createElement("button");
       borrowBtn.textContent = "ยืม";
       borrowBtn.dataset.id = String(item.id);
       borrowBtn.dataset.action = "borrow";
       li.appendChild(borrowBtn);
-    } else if (item.status === "borrowedby") {
+    } else if (item.status === "borrowed") {
       const returnBtn = document.createElement("button");
       returnBtn.textContent = "คืน";
       returnBtn.dataset.id = String(item.id);
@@ -101,6 +97,7 @@ list.addEventListener("click", (event) => {
   if (!(button instanceof HTMLButtonElement)) return;
 
   const id = Number(button.dataset.id);
+  if (Number.isNaN(id)) return;
   const action = button.dataset.action;
 
   try {
